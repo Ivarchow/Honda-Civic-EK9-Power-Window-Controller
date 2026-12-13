@@ -1,1 +1,20 @@
 https://www.youtube.com/watch?v=FaMlQgauJwU&list=PLlBdpJOO_K7ekV5pELtFOfpxf8vv8LO0j&index=3
+http://drazzy.com/package_drazzy.com_index.json
+
+Instalar ATTinyCore
+1. Ve a Herramientas → Placa → Gestor de tarjetas.
+2. Busca ATTinyCore.
+3. Selecciona ATTinyCore by Spence Konde.
+4. Presiona Instalar.
+https://github.com/SpenceKonde/ATTinyCore/blob/v2.0.0-devThis-is-the-head-submit-PRs-against-this/Installation.md?plain=1&utm_source=chatgpt.com
+
+Seleccionar el ATtiny85
+Una vez instalado, ve a:
+
+Herramientas → Placa → ATTinyCore → ATtiny25/45/85
+
+Configura:
+Opción	Valor
+Chip	ATtiny85
+Clock	8 MHz (Internal)
+Programmer	Según tu programador

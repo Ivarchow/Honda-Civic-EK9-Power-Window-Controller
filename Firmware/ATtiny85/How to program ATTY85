@@ -1,20 +1,115 @@
-https://www.youtube.com/watch?v=FaMlQgauJwU&list=PLlBdpJOO_K7ekV5pELtFOfpxf8vv8LO0j&index=3
-http://drazzy.com/package_drazzy.com_index.json
+# How to Program the ATtiny85
 
-Instalar ATTinyCore
-1. Ve a Herramientas → Placa → Gestor de tarjetas.
-2. Busca ATTinyCore.
-3. Selecciona ATTinyCore by Spence Konde.
-4. Presiona Instalar.
-https://github.com/SpenceKonde/ATTinyCore/blob/v2.0.0-devThis-is-the-head-submit-PRs-against-this/Installation.md?plain=1&utm_source=chatgpt.com
+This procedure uses an Arduino UNO as an ISP programmer to configure and program the ATtiny85 used by the power-window controller.
 
-Seleccionar el ATtiny85
-Una vez instalado, ve a:
+## 1. Install Arduino IDE
 
-Herramientas → Placa → ATTinyCore → ATtiny25/45/85
+Download and install Arduino IDE from:
 
-Configura:
-Opción	Valor
-Chip	ATtiny85
-Clock	8 MHz (Internal)
-Programmer	Según tu programador
+- https://www.arduino.cc/en/software
+
+A reference video for this setup is available here:
+
+- https://www.youtube.com/watch?v=FaMlQgauJwU&list=PLlBdpJOO_K7ekV5pELtFOfpxf8vv8LO0j&index=3
+
+## 2. Add the ATTinyCore Package
+
+1. Open **Tools → Board → Boards Manager**.
+2. Search for **ATTinyCore**.
+3. Install **ATTinyCore by Spence Konde**.
+
+To add a package directly from a custom boards index:
+
+1. Open **File → Preferences**.
+2. Add this URL to **Additional Boards Manager URLs**:
+
+   `http://drazzy.com/package_drazzy.com_index.json`
+
+3. Open **Tools → Board → Boards Manager**.
+4. Search for and install **ATTinyCore**.
+
+Official installation documentation:
+
+- https://github.com/SpenceKonde/ATTinyCore/blob/v2.0.0-devThis-is-the-head-submit-PRs-against-this/Installation.md
+
+## 3. Connect the Arduino UNO and ATtiny85
+
+Use the Arduino UNO as an ISP programmer and connect the ATtiny85 according to the Arduino ISP pin assignments shown in `Step by step PCB build/4-arduino.jpg` and `Step by step PCB build/5-arudinoISP.png`.
+
+Typical connections are:
+
+| Arduino UNO | ATtiny85 |
+|---|---|
+| Pin 10 | RESET / Pin 1 |
+| Pin 11 | MOSI / Pin 5 |
+| Pin 12 | MISO / Pin 6 |
+| Pin 13 | SCK / Pin 7 |
+| 5 V | VCC / Pin 8 |
+| GND | GND / Pin 4 |
+
+Double-check all connections before applying power. Do not connect 5 V directly to the vehicle until the controller has been tested.
+
+## 4. Select the Board Configuration
+
+In Arduino IDE, open **Tools** and configure the following options:
+
+| Option | Value |
+|---|---|
+| Board | ATtiny25/45/85 |
+| Chip | ATtiny85 |
+| Clock Source | 8 MHz (Internal) |
+| Programmer | Arduino as ISP |
+
+The expected IDE setup is illustrated in `Step by step PCB build/6-attinylibrary.png`, `Step by step PCB build/7-arduinoidesetup.png`, and `Step by step PCB build/8-compileandupload.png`.
+
+## 5. Upload the ArduinoISP Example
+
+1. Connect the Arduino UNO to the computer.
+2. Open **File → Examples → 11.ArduinoISP → ArduinoISP**.
+3. Select the appropriate UNO port in **Tools → Port**.
+4. Upload the sketch to the Arduino UNO.
+
+The UNO will now act as the ISP programmer.
+
+## 6. Burn the ATtiny85 Configuration
+
+After confirming that the ATtiny85 wiring is correct:
+
+1. Set the ATtiny85 board options listed above.
+2. Select **Tools → Programmer → Arduino as ISP**.
+3. Select **Tools → Burn Bootloader**.
+4. Wait until Arduino IDE reports a successful operation.
+
+Although it is called **Burn Bootloader**, this operation mainly configures the ATtiny85 clock and fuse settings. The expected fuse values for this project are:
+
+| Fuse | Value |
+|---|---|
+| Extended | 0xFF |
+| High | 0xD7 |
+| Low | 0xE2 |
+
+Confirm that all three fuse values are written and verified correctly.
+
+> ATTinyCore may write a two-byte placeholder to Flash during **Burn Bootloader**. You must upload the actual controller firmware afterward.
+
+## 7. Upload the Power-Window Firmware
+
+1. Open `Power_Window_Auto.ino` in Arduino IDE.
+2. Confirm the board and clock settings again.
+3. Select **Sketch → Upload Using Programmer**.
+4. Wait until the IDE reports **Done uploading**.
+
+Do not use the normal **Upload** button; the ATtiny85 does not have a bootloader in this configuration.
+
+## 8. Final Configuration
+
+The working configuration should use:
+
+- ATtiny85 microcontroller
+- Internal clock: 8 MHz
+- Programmer: Arduino UNO as ISP
+- Manual operation: press and hold one window switch button
+- Automatic operation: press the desired direction twice within 1.5 seconds
+- Maximum automatic-run duration: 5 seconds
+
+The IDE output shown in `Step by step PCB build/8-compileandupload.png` should confirm that compilation and uploading completed without errors.
